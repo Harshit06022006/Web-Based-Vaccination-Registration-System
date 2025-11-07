@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vaccination Registration System</title>
+  <link rel="stylesheet" href="project1.css" />
+</head>
+<body>
+  <!-- HEADER / NAVBAR -->
+  <header>
+    <h1 class="logo">💉 Vaccine Portal</h1>
+    <nav>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#register">Register</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="admin.html">Admin Login</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section id="home" class="hero-section">
+      <div class="overlay">
+        <h2>Protect Yourself and Your Loved Ones</h2>
+        <p>Register today for your COVID-19 vaccination and help build a safer tomorrow.</p>
+        <a href="#register" class="btn">Register Now</a>
+      </div>
+    </section>
+
+    <!-- REGISTRATION SECTION -->
+    <section id="register" class="content-section">
+      <h2>Vaccination Registration</h2>
+      <form id="registrationForm" class="form-card">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="name" required />
+        </div>
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input type="tel" id="phone" pattern="[0-9]{10}" required />
+        </div>
+        <div class="form-group">
+          <label>Vaccine Type *</label>
+          <select id="vaccine" required></select>
+        </div>
+        <div class="form-group">
+          <label>Preferred Date *</label>
+          <input type="date" id="date" required />
+        </div>
+        <button type="submit" class="btn">Submit Registration</button>
+      </form>
+
+      <div class="registered-section">
+        <h3>Registered Patients</h3>
+        <input type="text" id="searchBox" placeholder="Search by name or phone..." />
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th>ID</th><th>Name</th><th>Phone</th><th>Vaccine</th><th>Date</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REVIEWS -->
+ <!-- REVIEWS SECTION -->
+<section id="reviews" class="content-section reviews">
+  <h2>Vaccine Reviews</h2>
+  <p>Read what patients and doctors are saying about their vaccination experience.</p>
+
+  <!-- Review Form -->
+  <form id="reviewForm" class="form-card">
+    <div class="form-group">
+      <label for="reviewerName">Your Name *</label>
+      <input type="text" id="reviewerName" required />
+    </div>
+
+    <div class="form-group">
+      <label for="reviewerRole">I am a *</label>
+      <select id="reviewerRole" required>
+        <option value="">Select</option>
+        <option>Patient</option>
+        <option>Doctor</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="rating">Rating (1 to 5) *</label>
+      <select id="rating" required>
+        <option value="">Select Rating</option>
+        <option>⭐</option>
+        <option>⭐⭐</option>
+        <option>⭐⭐⭐</option>
+        <option>⭐⭐⭐⭐</option>
+        <option>⭐⭐⭐⭐⭐</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="reviewMessage">Your Feedback *</label>
+      <textarea id="reviewMessage" rows="3" required></textarea>
+    </div>
+
+    <button type="submit" class="btn">Submit Review</button>
+  </form>
+
+  <!-- Display Reviews -->
+  <div id="reviewList" class="review-list"></div>
+</section>
+
+  
+
+    <!-- FAQ -->
+<section id="faq" class="content-section faq">
+  <h2>FAQ (Click to expand)</h2>
+
+  <div class="faq-item">
+    <h3 onclick="toggleFAQ(this)">1. Is vaccination free?</h3>
+    <p hidden>Yes, government health centers provide vaccines free of cost, while some private hospitals may charge a fee.</p>
+  </div>
+
+  <div class="faq-item">
+    <h3 onclick="toggleFAQ(this)">2. How do I get my vaccination ID?</h3>
+    <p hidden>After successful registration, a unique vaccination ID will be generated. Please keep it safe for verification at the vaccination center.</p>
+  </div>
+
+  <div class="faq-item">
+    <h3 onclick="toggleFAQ(this)">3. Can I choose which vaccine to take?</h3>
+    <p hidden>Availability of specific vaccines depends on the stock provided at your selected center. You can view available vaccines during registration.</p>
+  </div>
+
+  <div class="faq-item">
+    <h3 onclick="toggleFAQ(this)">4. What should I bring to the vaccination center?</h3>
+    <p hidden>Please bring a valid ID proof (like Aadhaar card) and your vaccination registration ID for verification.</p>
+  </div>
+
+  <div class="faq-item">
+    <h3 onclick="toggleFAQ(this)">5. Can I reschedule my vaccination appointment?</h3>
+    <p hidden>Yes, you can log in to your account and update your booking date or vaccination center before the scheduled date.</p>
+  </div>
+</section>
+
+
+    <!-- CONTACT -->
+    <section id="contact" class="content-section">
+      <h2>Contact Us</h2>
+      <p>Email: <strong>contact@vaccine-portal.test</strong></p>
+      <p>Phone: <strong>+91-1234567890</strong></p>
+      <p>(This is a demo contact, not a real support line.)</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 Vaccine Registration Portal | Created by Harshit Bhukar and Govind Kumawat</p>
+  </footer>
+
+  <script src="project1.js"></script>
+  <!--admin file-->
+  <script>
+// ==========================
+// Load Available Vaccines from Admin Panel
+// ==========================
+function loadVaccines() {
+  const vaccines = JSON.parse(localStorage.getItem("vaccines") || "[]");
+  const vaccineSelect = document.getElementById("vaccine");
+  vaccineSelect.innerHTML = "";
+
+  const availableVaccines = vaccines.filter(v => v.available);
+
+  if (availableVaccines.length === 0) {
+    const opt = document.createElement("option");
+    opt.textContent = "No vaccines available currently";
+    opt.disabled = true;
+    opt.selected = true;
+    vaccineSelect.appendChild(opt);
+    return;
+  }
+
+  availableVaccines.forEach(v => {
+    const option = document.createElement("option");
+    option.textContent = v.name;
+    vaccineSelect.appendChild(option);
+  });
+}
+
+// Load vaccines on page load
+window.addEventListener("load", loadVaccines);
+
+
+// ==========================
+// Registration Form Handling
+// ==========================
+document.getElementById("registrationForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const vaccine = document.getElementById("vaccine").value;
+  const date = document.getElementById("date").value;
+
+  if (!name || !phone || !vaccine || !date) {
+    alert("Please fill in all fields!");
+    return;
+  }
+
+  let registrations = JSON.parse(localStorage.getItem("registrations") || "[]");
+
+  registrations.push({
+    name,
+    phone,
+    vaccine,
+    date,
+    status: "Pending"
+  });
+
+  localStorage.setItem("registrations", JSON.stringify(registrations));
+  alert("Registration successful!");
+
+  this.reset();
+  loadRegisteredPatients();
+});
+
+
+// ==========================
+// Display Registered Patients
+// ==========================
+function loadRegisteredPatients() {
+  const tableBody = document.getElementById("tableBody");
+  const searchValue = document.getElementById("searchBox").value.toLowerCase();
+  const registrations = JSON.parse(localStorage.getItem("registrations") || "[]");
+
+  tableBody.innerHTML = "";
+
+  const filtered = registrations.filter(r =>
+    r.name.toLowerCase().includes(searchValue) ||
+    r.phone.includes(searchValue)
+  );
+
+  if (filtered.length === 0) {
+    tableBody.innerHTML = "<tr><td colspan='6'>No records found</td></tr>";
+    return;
+  }
+
+  filtered.forEach((r, index) => {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${index + 1}</td>
+      <td>${r.name}</td>
+      <td>${r.phone}</td>
+      <td>${r.vaccine}</td>
+      <td>${r.date}</td>
+      <td>${r.status}</td>
+    `;
+    tableBody.appendChild(row);
+  });
+}
+
+// Load patient data on page load
+window.addEventListener("load", loadRegisteredPatients);
+document.getElementById("searchBox").addEventListener("input", loadRegisteredPatients);
+</script>
+
+ 
+ 
+</body>
+</html>
+
+
+
