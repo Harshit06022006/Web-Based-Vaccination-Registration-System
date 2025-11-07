@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – Vaccine Portal</title>
+  <link rel="stylesheet" href="project1.css" />
+</head>
+<body>
+  <header>
+    <h1 class="logo">💉 Admin Panel – Vaccine Portal</h1>
+  </header>
+
+  <main class="content-section" style="margin-top: 60px;">
+    <!-- Admin Registration -->
+    <div id="adminRegister" class="form-card">
+      <h2>Create Admin Account</h2>
+      <form id="adminRegisterForm">
+        <div class="form-group">
+          <input type="text" id="adminName" placeholder="Full Name" required />
+        </div>
+        <div class="form-group">
+          <input type="text" id="adminUser" placeholder="Username" required />
+        </div>
+        <div class="form-group">
+          <input type="password" id="adminPass" placeholder="Password" required />
+        </div>
+        <button type="submit" class="btn">Create Account</button>
+      </form>
+      <p>Already an admin? <a href="#" id="goLogin">Login here</a></p>
+    </div>
+
+    <!-- Admin Login -->
+    <div id="adminLogin" class="form-card" style="display:none;">
+      <h2>Admin Login</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <input type="text" id="loginUser" placeholder="Username" required />
+        </div>
+        <div class="form-group">
+          <input type="password" id="loginPass" placeholder="Password" required />
+        </div>
+        <button type="submit" class="btn">Login</button>
+      </form>
+      <p>Don’t have an account? <a href="#" id="goRegister">Create one</a></p>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" style="display:none;">
+      <h2>Welcome, <span id="adminNameDisplay"></span></h2>
+      <hr />
+
+      <!-- Manage Vaccines -->
+      <section class="content-section">
+        <h3>Manage Vaccines</h3>
+        <form id="addVaccineForm">
+          <input type="text" id="vaccineName" placeholder="Enter new vaccine name" required />
+          <button type="submit" class="btn">Add Vaccine</button>
+        </form>
+        <br />
+        <table id="vaccineTable">
+          <thead>
+            <tr><th>Vaccine Name</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="vaccineBody"></tbody>
+        </table>
+      </section>
+
+      <hr />
+
+      <!-- View Registered Patients -->
+      <section class="content-section">
+        <h3>Registered Patients</h3>
+        <table id="patientTable">
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Phone</th><th>Vaccine</th><th>Date</th><th>Notify</th></tr>
+          </thead>
+          <tbody id="patientBody"></tbody>
+        </table>
+      </section>
+
+      <br />
+      <button id="logoutBtn" class="cancel-btn">Logout</button>
+    </div>
+  </main>
+
+  <script>
+    // --- Utility Functions ---
+    
+  
+  function getAdmins() {
+    return JSON.parse(localStorage.getItem("admins") || "[]");
+  }
+  function setAdmins(admins) {
+    localStorage.setItem("admins", JSON.stringify(admins));
+  }
+
+  function getVaccines() {
+    return JSON.parse(localStorage.getItem("vaccines") || "[]");
+  }
+  function setVaccines(v) {
+    localStorage.setItem("vaccines", JSON.stringify(v));
+  }
+
+  function getPatients() {
+    return JSON.parse(localStorage.getItem("registrations") || "[]");
+  }
+
+  // --- Switch Forms ---
+  document.getElementById("goLogin").addEventListener("click", (e) => {
+    e.preventDefault();
+    document.getElementById("adminRegister").style.display = "none";
+    document.getElementById("adminLogin").style.display = "block";
+  });
+
+  document.getElementById("goRegister").addEventListener("click", (e) => {
+    e.preventDefault();
+    document.getElementById("adminLogin").style.display = "none";
+    document.getElementById("adminRegister").style.display = "block";
+  });
+
+  // --- Admin Registration ---
+  document.getElementById("adminRegisterForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = adminName.value.trim();
+    const username = adminUser.value.trim();
+    const password = adminPass.value;
+
+    let admins = getAdmins();
+    if (admins.some(a => a.username === username)) {
+      alert("Admin username already exists!");
+      return;
+    }
+    admins.push({ name, username, password });
+    setAdmins(admins);
+    alert("Admin account created successfully!");
+    e.target.reset();
+    document.getElementById("adminRegister").style.display = "none";
+    document.getElementById("adminLogin").style.display = "block";
+  });
+
+  // --- Admin Login ---
+  document.getElementById("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const username = loginUser.value.trim();
+    const password = loginPass.value;
+    const admins = getAdmins();
+    const found = admins.find(a => a.username === username && a.password === password);
+    if (!found) {
+      alert("Invalid admin credentials!");
+      return;
+    }
+    sessionStorage.setItem("currentAdmin", found.name); // <-- changed to sessionStorage
+    showAdminPanel(found.name);
+  });
+
+  // --- Show Admin Panel ---
+  function showAdminPanel(name) {
+    document.getElementById("adminLogin").style.display = "none";
+    document.getElementById("adminRegister").style.display = "none";
+    document.getElementById("adminPanel").style.display = "block";
+    document.getElementById("adminNameDisplay").textContent = name;
+    loadVaccineTable();
+    loadPatientTable();
+  }
+
+  // --- Load Vaccine Table ---
+  function loadVaccineTable() {
+    let vaccines = getVaccines();
+    const body = document.getElementById("vaccineBody");
+    body.innerHTML = "";
+
+    vaccines.forEach((v, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${v.name}</td>
+        <td>${v.available ? "Available" : "Unavailable"}</td>
+        <td>
+          <button class="btn small" onclick="toggleVaccine(${i})">
+            ${v.available ? "Remove" : "Add"}
+          </button>
+        </td>
+      `;
+      body.appendChild(tr);
+    });
+  }
+
+  // --- Toggle Vaccine ---
+  function toggleVaccine(index) {
+    let vaccines = getVaccines();
+    vaccines[index].available = !vaccines[index].available;
+    setVaccines(vaccines);
+    loadVaccineTable();
+    alert("Vaccine list updated!");
+  }
+
+  // --- Add New Vaccine ---
+  document.getElementById("addVaccineForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    let vaccineName = document.getElementById("vaccineName").value.trim();
+    if (!vaccineName) return;
+    let vaccines = getVaccines();
+    if (vaccines.some(v => v.name.toLowerCase() === vaccineName.toLowerCase())) {
+      alert("Vaccine already exists!");
+      return;
+    }
+    vaccines.push({ name: vaccineName, available: true });
+    setVaccines(vaccines);
+    document.getElementById("vaccineName").value = "";
+    loadVaccineTable();
+    alert("New vaccine added!");
+  });
+
+  // --- Load Registered Patients ---
+  function loadPatientTable() {
+    const patients = getPatients();
+    const body = document.getElementById("patientBody");
+    body.innerHTML = "";
+
+    if (patients.length === 0) {
+      body.innerHTML = "<tr><td colspan='6'>No registered patients yet.</td></tr>";
+      return;
+    }
+
+    patients.forEach((p, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td>${p.name}</td>
+        <td>${p.phone}</td>
+        <td>${p.vaccine}</td>
+        <td>${p.date}</td>
+        <td><button class="btn small" onclick="notifyPatient('${p.name}','${p.phone}')">Alert</button></td>
+      `;
+      body.appendChild(tr);
+    });
+  }
+
+  // --- Send Alert to Patient ---
+  function notifyPatient(name, phone) {
+    alert(`Alert sent to ${name} (Phone: ${phone}) – Your vaccination turn is coming soon!`);
+  }
+
+  // --- Logout ---
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    document.getElementById("adminPanel").style.display = "none";
+    document.getElementById("adminLogin").style.display = "block";
+    sessionStorage.removeItem("currentAdmin");
+  });
+
+  // --- Always start with login page ---
+  window.addEventListener("load", () => {
+    document.getElementById("adminRegister").style.display = "none";
+    document.getElementById("adminLogin").style.display = "block";
+    document.getElementById("adminPanel").style.display = "none";
+  }  
+);
+</script>
+
+  </script>
+</body>
+</html>
+
+
+
+
